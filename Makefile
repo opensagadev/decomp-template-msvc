@@ -147,9 +147,17 @@ init:
 	@[ -n "$(NAME)" ] && [ "$(EXE)" != "res/orig/$(GAME_EXE)" ] || { echo 'Usage: make init EXE=/path/to/Game.exe NAME=SHORTNAME TITLE="Full name"'; exit 2; }
 	env -u EXE python3 tools/init.py "$(EXE)" "$(NAME)" --title "$(TITLE)"
 
-# once per clone: the hooks, the compiler, the SDK and wibo, and the Python packages of
+# the shared tools, where the clone came without them. A copy that never had the submodule gets the newest
+submodule:
+	@[ -f tools/decomp-tools/vc8/setup.py ] || { \
+	   git ls-files --error-unmatch tools/decomp-tools >/dev/null 2>&1 \
+	   || { rmdir tools/decomp-tools 2>/dev/null; git submodule add --force -b latest https://github.com/opensagadev/decomp-tools tools/decomp-tools; }; \
+	   git submodule update --init tools/decomp-tools; }
+
+# once per clone: the shared tools, the hooks, the compiler, the SDK and wibo, and the Python packages of
 # tools/requirements.txt, into .venv/ unless a virtual environment is active
-setup: hooks vc8
+setup: submodule hooks
+	@$(MAKE) --no-print-directory vc8
 	[ -n "$$VIRTUAL_ENV" ] || python3 -m venv .venv
 	$${VIRTUAL_ENV:-.venv}/bin/python3 -m pip install -q -r tools/requirements.txt
 	$${VIRTUAL_ENV:-.venv}/bin/python3 tools/decomp.py editor
@@ -160,4 +168,4 @@ GAME_MODULE := $(GAME_NAME)
 GAME_VERIFY := verify
 -include tools/decomp-tools/annotated/ghidra/ghidra.mk
 
-.PHONY: all build link clean init verify proof check progress todo refresh hooks new next brief match diff fmt fmt-check check-source lint check-scans vc8 setup reference editor
+.PHONY: all build link clean init verify proof check progress todo refresh hooks new next brief match diff fmt fmt-check check-source lint check-scans submodule vc8 setup reference editor
