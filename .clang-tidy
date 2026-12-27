@@ -1,5 +1,5 @@
 # The checks of saga-pc. tools/decomp.py tidy fails on any finding. Compiler warnings (clang-diagnostic-*) are on
-# except those at the end of the list, which code that VC8 accepts often gives.
+# except those at the end of the list, which code that the compiler accepts often gives.
 Checks: >
   -*,
   readability-identifier-naming,

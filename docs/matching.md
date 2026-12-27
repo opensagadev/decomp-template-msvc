@@ -1,6 +1,6 @@
 # Matching a function
 
-The goal is source that plausibly is the original and that VC8 compiles to identical code. An honest
+The goal is source that plausibly is the original and that the original's compiler turns into identical code. An honest
 "not exact, and here is why" is a good result.
 
 The [rules for a contribution](workflow.md#rules-for-a-contribution) and [source-rules.md](source-rules.md) (names,
@@ -96,7 +96,7 @@ For a function above about 85%, where only registers, slots or order are left:
   one idea in ten. `--show N` prints row N's differing instructions. Five
   calls without a gain: stop.
 - `tools/decomp.py statics src/FILE`: tries the file's `extern` globals as defined
-  here or `static`. VC8 orders loads and stores by that. `EXACT` with nothing
+  here or `static`. The compiler orders loads and stores by that. `EXACT` with nothing
   lost is a match.
 - `tools/decomp.py permute 0x...`: run it unattended, after you are done.
   `tools/decomp.py permute --all` sweeps every inexact function with edits that have closed a

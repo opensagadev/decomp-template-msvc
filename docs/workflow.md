@@ -47,12 +47,12 @@ The parts, when you need one:
 
 | run | what it checks | needs |
 |---|---|---|
-| `make check` | every function that `matching.json` calls exact, and every new one, against [the hash of the original's](manifest.md). CI runs this one, and its answer is the final one | VC8 |
-| `make check-source` | the forms [source-rules.md](source-rules.md) bans, and clang-tidy. CI runs it too | VC8, clang-tidy |
-| `make link` | the source files fit together into one program, `build/` ([what it is](#the-linked-program)). CI runs it too | VC8 |
-| `make match` | the same against the real bytes, with a diff, and what each relocation points at | VC8, exe |
-| `tools/reloccheck.py` | also the initial value of every variable those relocations point at | VC8, exe |
-| the pre-commit hook | format, `make match` and `make check` on the staged files; everything when a header is staged | VC8, exe |
+| `make check` | every function that `matching.json` calls exact, and every new one, against [the hash of the original's](manifest.md). CI runs this one, and its answer is the final one | compiler |
+| `make check-source` | the forms [source-rules.md](source-rules.md) bans, and clang-tidy. CI runs it too | compiler, clang-tidy |
+| `make link` | the source files fit together into one program, `build/` ([what it is](#the-linked-program)). CI runs it too | compiler |
+| `make match` | the same against the real bytes, with a diff, and what each relocation points at | compiler, exe |
+| `tools/reloccheck.py` | also the initial value of every variable those relocations point at | compiler, exe |
+| the pre-commit hook | format, `make match` and `make check` on the staged files; everything when a header is staged | compiler, exe |
 
 There is no third state between exact and not exact. A function that behaves correctly but has other bytes is not exact.
 
@@ -80,7 +80,7 @@ To start, it needs the DLLs beside it that the original needs. CI uploads the pr
 
 ## Rules for a contribution
 
-Write source that plausibly is the original and compiles to identical code with VC8. No hacks: a function that
+Write source that plausibly is the original and compiles to identical code with the compiler of the original. No hacks: a function that
 matches only with a banned form stays inexact, and is recorded so. These rules are for people and AI agents.
 
 ### Before you start

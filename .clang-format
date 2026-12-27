@@ -26,5 +26,5 @@ LineEnding: LF
 # Every if/else/for/while/do body in braces; no stray semicolon after a function body.
 InsertBraces: true
 RemoveSemicolon: true
-# never reorder includes: the Windows headers need theirs, and it steers VC8 in a few files
+# never reorder includes: the Windows headers need theirs, and it steers the compiler in a few files
 SortIncludes: Never
