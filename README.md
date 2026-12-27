@@ -1,13 +1,4 @@
-# Decompilation template for Visual C++ 2005
-
-Start a matching decompilation of a Windows game that was built with Visual C++ 2005 (VC8): source that compiles into the
-exact bytes of the original. The template has the compiler setup, the matching tools, the CI checks and the documentation that
-[saga-pc](https://github.com/opensagadev/saga-pc) and [lij1](https://github.com/opensagadev/lij1) use.
-
-It comes with a tiny sample game, `hello.exe`, so everything works before you add your own.
-[docs/sample.md](docs/sample.md) is a first exercise with it: one of its five functions is still missing.
-
-The badges show the sample:
+# decomp-template-vc8
 
 <!-- progress -->
 <img src="docs/badges/exact.svg" alt="exact match: 83.936%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 4 / 5" width="217" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/decomp-template-vc8/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/decomp-template-vc8/actions/workflows/build.yml)
@@ -26,53 +17,61 @@ The badges show the sample:
 </details>
 <!-- /progress -->
 
-## Start your own
+**decomp-template-vc8** is a starting point for matching decompilations of Windows games built with Visual C++ 2005: C and C++
+source that compiles with the original compiler into the exact bytes of the original executable. It has the compiler setup, the
+matching tools, the CI checks and the documentation of [saga-pc](https://github.com/opensagadev/saga-pc) and
+[lij1](https://github.com/opensagadev/lij1), ready for another game.
 
-1. Click **Use this template** above, then **Create a new repository**, and clone it with
-   `git clone --recurse-submodules`.
-2. Set it up. You need Linux or WSL ([the packages](docs/setup.md#tools)):
+Until you add your game, it is the decompilation of a small program, `hello.exe`, with one function left to match. The numbers
+above are for that one.
 
-   ```sh
-   make setup                       # compiler, SDK, wibo, Python packages, git hooks
-   . .venv/bin/activate             # in every new shell
-   ```
+## Quick start
 
-3. Give it your copy of the game:
+You need Linux (or WSL) and your own copy of the game: a 32-bit executable without packing or copy protection.
 
-   ```sh
-   make init EXE=/path/to/Game.exe NAME=GAME TITLE="The full name"
-   git add -A && git commit -m "Set up GAME"
-   ```
+Press **Use this template** at the top of this page and create your repository. Then:
 
-   That takes about a minute. It finds the functions of the game and names those of the C runtime and the DirectX SDK, writes the
-   hashes that let CI check matches without the game, replaces the sample, and gives the repository its own README.
-   The executable goes into `res/orig/`, which Git ignores: it is never committed.
+```sh
+git clone --recurse-submodules https://github.com/YOU/YOUR-REPOSITORY
+cd YOUR-REPOSITORY
+make setup                       # once per clone: compiler, SDK, wibo, Python packages, git hooks
+. .venv/bin/activate             # in every new shell
+make match                       # the sample: should end with 0 differ
+make init EXE=/path/to/Game.exe NAME=GAME TITLE="The full name"
+git add -A && git commit -m "Set up GAME"
+```
 
-4. Write [the first functions](docs/workflow.md#the-first-functions).
+`make init` finds the game's functions, names those of the C runtime and the DirectX SDK, writes the hashes that let CI check
+matches without the game, and replaces the sample and this README with your game's. The executable goes into `res/orig/`, which
+Git ignores.
 
-## Is it the right template?
+Then, for one function:
 
-- **Only for Visual C++ 2005.** `make init` reads the linker version from the executable and stops if it isn't 8.0. Another
-  compiler needs other flags, other tools and other notes.
-- **The code has to be readable.** An executable that is packed, or wrapped by a copy protection, is refused too. Look for a
-  release without one.
-- **32-bit x86, linked for 0x400000**, which is the usual address.
+```sh
+make next                        # the functions most ready to match, and why
+make brief FUNC=0x...            # everything known about one
+make new FUNC=0x... NAME=...     # start it in its file
+tools/decomp.py symbols --set 0x... NAME   # once it is written: this is its address
+make match FUNC=0x...            # until it says matched
+make proof                       # format, match, check, README numbers: one verdict
+```
 
-## What is in it
+To try that before you have a game, match the sample's [last function](docs/sample.md). The details are in
+[setup](docs/setup.md) and [the workflow](docs/workflow.md), and all other pages in [docs/README.md](docs/README.md).
 
-| | |
-|---|---|
-| `make match`, `make diff` | compare a function with the original, side by side |
-| `make next`, `make brief`, `make new` | pick a function, see what is known about it, start it |
-| `make proof` | format, compare, update the numbers: run it before every commit |
-| `make link` | link the source into a program, with stand-ins for what is missing |
-| `make ghidra-import` | optional: a Ghidra project that knows what the repository knows |
-| CI | checks every match by hash, the format and the source rules on each pull request, and comments what changed |
+## Contributing
 
-The tools are a submodule, [decomp-tools](https://github.com/opensagadev/decomp-tools). Dependabot opens a pull request when it has
-a new version, so your repository keeps up without this template. All pages are listed in [docs/README.md](docs/README.md).
+Improvements to the setup, the checks and the documentation are welcome here. The matching tools are in
+[decomp-tools](https://github.com/opensagadev/decomp-tools), which every game uses as a submodule: change them there, and
+Dependabot offers the new version to each game.
+
+## Credits
+
+This template stands on [lij1](https://github.com/opensagadev/lij1) and [saga-pc](https://github.com/opensagadev/saga-pc) by
+[opensaga](https://opensaga.dev/), and on [lb1](https://github.com/wasdhjklxyz/lb1), where many of the tools started.
+[docs/credits.md](docs/credits.md) has the full list.
 
 ## License
 
-[GNU GPL version 3](LICENSE), like the projects that it comes from. So is what you make from it.
-[docs/credits.md](docs/credits.md) names them.
+Source is distributed under [GNU GPL version 3](LICENSE), and so is a decompilation that starts from it. No game or part of one
+is included; `hello.exe` was written for this template.
