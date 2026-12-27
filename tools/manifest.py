@@ -3,11 +3,11 @@
 
     tools/manifest.py verify [-s] [file...] compile src/ and compare every function and
                                             variable with config/retail-hashes.csv
-                                            (needs VC8, not the exe); -s also reports
+                                            (needs the compiler, not the exe); -s also reports
                                             the inexact ones. Exit code = number of
                                             problems.
     tools/manifest.py generate              the same as tools/decomp.py retail: write
-                                            that file (needs the exe and VC8)
+                                            that file (needs the exe and the compiler)
     tools/manifest.py allow                 rewrite config/unchecked.tsv: a
                                             maintainer's word for what src/ compiles
                                             unchecked

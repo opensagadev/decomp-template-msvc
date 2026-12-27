@@ -2,7 +2,7 @@
   "name": "HELLO",
   "title": "Hello, world",
   "exe": "hello.exe",
-  "repository": "opensagadev/decomp-template-vc8",
+  "repository": "opensagadev/decomp-template-msvc",
   "compiler": "vc8-sp1",
   "code": [
     [

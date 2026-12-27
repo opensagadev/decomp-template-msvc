@@ -49,7 +49,7 @@ interleaves is an error.
 The exception is a function that was asm in the game's own source, listed in `ASM` in
 `tools/manifest.py`. An entry pins one function by hash, and needs both of these:
 
-- instructions or an order VC8 never generates from C, intrinsics included; a low score or many failed
+- instructions or an order the compiler never generates from C, intrinsics included; a low score or many failed
   tries prove nothing
 - source for it that is not the disassembly typed over
 
@@ -65,7 +65,8 @@ exception like one in `ASM`: ask the owner first.
 **Exact match** is matched bytes over bytes of game code: every function that `config/functions.tsv` lists in the game's
 part of `.text` (`code` in `config/game.json`) and that is not a library's, corrected by
 `config/sizes.tsv` where that list has a size wrong. A matched function counts the bytes it compiles to. A
-function that is not exact counts nothing. **Functions matched** is the same by count.
+function that is not exact counts nothing. **Functions matched** is the same by count. **Fuzzy match** also counts the
+part that lines up of each function that is written but not exact: its score in `matching.json`.
 
 `make proof` writes the numbers into the README; `make progress` prints them.
 
