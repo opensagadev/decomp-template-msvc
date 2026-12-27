@@ -3,6 +3,7 @@
   "title": "Hello, world",
   "exe": "hello.exe",
   "repository": "opensagadev/decomp-template-vc8",
+  "compiler": "vc8-sp1",
   "code": [
     [
       "0x00401000",

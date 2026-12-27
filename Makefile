@@ -9,8 +9,10 @@ SHA1SUM     ?= sha1sum
 
 # --- compiler (make vc8) -----------------------------------------------------
 TOOLCHAIN ?= build/tools
-VC8       ?= $(TOOLCHAIN)/msvc8
-WINSDK6   ?= $(TOOLCHAIN)/msvc8/PlatformSDK
+# its folder there, for the compiler that config/game.json names
+MSVC      = $(shell python3 tools/settings.py)
+VC8       ?= $(TOOLCHAIN)/$(MSVC)
+WINSDK6   ?= $(TOOLCHAIN)/$(MSVC)/PlatformSDK
 
 # =============================================================================
 all: build
@@ -88,10 +90,10 @@ next:
 brief:
 	tools/decomp.py brief $(FUNC)
 
-# fetch + verify the VC8 SP1 compiler, the August 2007 DirectX SDK and wibo, which runs
+# fetch + verify the compiler of config/game.json, the August 2007 DirectX SDK and wibo, which runs
 # the compiler, into $(TOOLCHAIN)/
 vc8:
-	python3 tools/decomp-tools/vc8/setup.py $(TOOLCHAIN) msvc8 dxsdk wibo
+	python3 tools/decomp-tools/vc8/setup.py $(TOOLCHAIN) $(MSVC) dxsdk wibo
 	python3 tools/decomp-tools/vc8/casefold.py $(TOOLCHAIN) src
 
 # print progress. Reads tracked files only: the same numbers with or without
@@ -141,11 +143,12 @@ editor:
 	tools/decomp.py editor
 
 # once, in a new repository from the template: EXE is the original program, NAME a short
-# name for the project, TITLE the game's full name (README.md)
+# name for the project, TITLE the game's full name (README.md). COMPILER=vc71 or another name in
+# tools/decomp-tools/vc8/compilers.py, where the exe does not say it right
 init:
 	@[ -f tools/init.py ] || { echo 'init: this repository has its game already'; exit 1; }
-	@[ -n "$(NAME)" ] && [ "$(EXE)" != "res/orig/$(GAME_EXE)" ] || { echo 'Usage: make init EXE=/path/to/Game.exe NAME=SHORTNAME TITLE="Full name"'; exit 2; }
-	env -u EXE python3 tools/init.py "$(EXE)" "$(NAME)" --title "$(TITLE)"
+	@[ -n "$(NAME)" ] && [ "$(EXE)" != "res/orig/$(GAME_EXE)" ] || { echo 'Usage: make init EXE=/path/to/Game.exe NAME=SHORTNAME TITLE="Full name" [COMPILER=NAME]'; exit 2; }
+	env -u EXE python3 tools/init.py "$(EXE)" "$(NAME)" --title "$(TITLE)" $(if $(COMPILER),--compiler "$(COMPILER)")
 
 # the shared tools, where the clone came without them. A copy that never had the submodule gets the newest
 submodule:

@@ -17,7 +17,7 @@
 </details>
 <!-- /progress -->
 
-**decomp-template-vc8** is a starting point for matching decompilations of Windows games built with Visual C++ 2005: C and C++
+**decomp-template-vc8** is a starting point for matching decompilations of Windows games built with Visual C++ 2005 or 2003: C and C++
 source that compiles with the original compiler into the exact bytes of the original executable. It has the compiler setup, the
 matching tools, the CI checks and the documentation of [saga-pc](https://github.com/opensagadev/saga-pc) and
 [lij1](https://github.com/opensagadev/lij1), ready for another game.
@@ -41,7 +41,7 @@ make init EXE=/path/to/Game.exe NAME=GAME TITLE="The full name"
 git add -A && git commit -m "Set up GAME"
 ```
 
-`make init` finds the game's functions, names those of the C runtime and the DirectX SDK, writes the hashes that let CI check
+`make init` reads which compiler built the game, and downloads it if it is another one than the sample's. It finds the game's functions, names those of the C runtime and the DirectX SDK, writes the hashes that let CI check
 matches without the game, and replaces the sample and this README with your game's. The executable goes into `res/orig/`, which
 Git ignores.
 

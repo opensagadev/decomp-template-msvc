@@ -48,6 +48,7 @@ import settings  # noqa: E402
 
 ROOT = settings.ROOT
 TOOLCHAIN = "build/tools"  # from make setup
+COMPILER = settings.COMPILER
 os.environ["PATH"] = f"{ROOT / TOOLCHAIN / 'bin'}{os.pathsep}{os.environ['PATH']}"  # wibo
 MODULE = settings.NAME
 GAME = settings.CODE
