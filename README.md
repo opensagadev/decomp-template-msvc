@@ -70,7 +70,7 @@ Dependabot offers the new version to each game.
 ## Credits
 
 This template stands on [lij1](https://github.com/opensagadev/lij1) and [saga-pc](https://github.com/opensagadev/saga-pc) by
-[opensaga](https://opensaga.dev/), and on [lb1](https://github.com/wasdhjklxyz/lb1), where many of the tools started.
+[opensaga](https://opensaga.dev/), and on [lb1](https://github.com/opensagadev/lb1), where many of the tools started.
 [docs/credits.md](docs/credits.md) has the full list.
 
 ## License
