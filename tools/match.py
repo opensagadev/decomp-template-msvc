@@ -6,7 +6,7 @@
     (ADDR with or without 0x; NAME = function name. Colour unless piped or NO_COLOR.)
 
 config/symbols.csv says which address each function in src/**/*.c, *.cpp has. The ones that
-matching.json calls `different` are left out. Each TU is compiled with the VC8 flag set (cflags() below) under wibo into
+matching.json calls `different` are left out. Each TU is compiled with the flag set (cflags() below) under wibo into
 build/, on all cores, and reused until something it was built from changes
 (compile_tu). The function is located in the .obj by its linker name, its bytes
 are compared against the original at its address, with the 4
@@ -26,13 +26,15 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import progress  # noqa: E402  (puts wibo and the shared tools on their paths)
 import settings  # noqa: E402
+from vc8 import compilers  # noqa: E402
 
 ROOT = HERE.parent
 EXE = progress.EXE
 SRC = ROOT / "src"
 BUILD = ROOT / "build"
-VC8 = Path(os.environ.get("VC8", ROOT / progress.TOOLCHAIN / "msvc8"))
-WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / progress.TOOLCHAIN / "msvc8/PlatformSDK"))
+COMPILER = compilers.get(settings.COMPILER)
+VC8 = Path(os.environ.get("VC8", ROOT / progress.TOOLCHAIN / COMPILER.folder))
+WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / progress.TOOLCHAIN / COMPILER.sdk))
 DXSDK = Path(os.environ.get("DXSDK", ROOT / progress.TOOLCHAIN / "dxsdk"))
 MODULE = settings.NAME
 VERSION = "original"  # the build res/orig/ holds; a game with a second one gives it another name
@@ -45,7 +47,7 @@ LABEL = ""
 CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", settings.CRT, "/Gd", "/Gy", "/Z7"]
 
 # Files and folders of src/ that need other flags, proven by matching: {"lib/libvorbis/lib": {"/GS": "/GS-"}} replaces
-# one, and "" drops it.
+# one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
 EXCEPTIONS = {}
 
 
@@ -59,7 +61,7 @@ def cflags(src):
     flags = [x for x in CFLAGS if not (src.suffix == ".c" and x == "/EHsc")]
     for place, other in EXCEPTIONS.items():
         if src.is_relative_to((SRC / place).resolve()):
-            flags = [new for x in flags if (new := other.get(x, x))]
+            flags = [new for x in flags for new in other.get(x, x).split()]
     return flags + [f"/IZ:{d}" for d in (SRC, VC8 / "include", DXSDK / "Include", WINSDK6 / "Include")]
 
 

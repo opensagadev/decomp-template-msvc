@@ -1,5 +1,6 @@
 # Only in the template: `make init` deletes this file. The sample's exe is here, so what needs an exe can be tested:
-# the sample matches its real bytes, and `make init` makes a working repository of a copy.
+# the sample matches its real bytes, and `make init` makes a working repository of a copy, and of the same program built
+# with each other compiler.
 name: Template
 
 on:
@@ -19,6 +20,12 @@ jobs:
   init:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [vc8-sp1, vc71, vc71-sp1]
+    env:
+      COMPILED_BY: ${{ matrix.compiler }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,7 +51,7 @@ jobs:
           path: |
             build/tools
             build/downloads
-          key: matching-tools-${{ hashFiles('tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
+          key: matching-tools-${{ hashFiles('config/game.json', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
 
       - name: fetch or verify the compiler
         run: make vc8
@@ -52,11 +59,33 @@ jobs:
       - name: the sample against its exe
         run: make verify match
 
+      - name: a game
+        if: matrix.compiler == 'vc8-sp1'
+        run: |
+          cp res/orig/hello.exe "$RUNNER_TEMP/Game.exe"
+          echo "COUNT_GREETED=0x004010b0" >> "$GITHUB_ENV"
+
+      - name: a game built with ${{ matrix.compiler }}
+        if: matrix.compiler != 'vc8-sp1'
+        run: |
+          folder="ms$COMPILED_BY"
+          python3 tools/decomp-tools/vc8/setup.py build/tools "$folder"
+          export PATH="$PWD/build/tools/bin:$PATH" kit="Z:$PWD/build/tools/$folder"
+          cp -r src "$RUNNER_TEMP/game" && cd "$RUNNER_TEMP/game"
+          echo 'unsigned int Checksum(const char *text) { return *text; }' > hello/checksum.cpp
+          for unit in main greeting text checksum; do
+            wibo "${kit#Z:}/bin/cl.exe" /nologo /c /O2 /Oy /GS /EHsc /MT /Gd /Gy "/IZ:$PWD" "/I$kit/include" "/Fo$unit.obj" "hello/$unit.cpp"
+          done
+          wibo "${kit#Z:}/bin/link.exe" /nologo /out:Game.exe /map:Game.map /opt:ref /opt:noicf /subsystem:console \
+            "/libpath:$kit/lib" "/libpath:$kit/PlatformSDK/Lib" main.obj greeting.obj text.obj checksum.obj libcmt.lib kernel32.lib
+          mv Game.exe "$RUNNER_TEMP/"
+          echo "COUNT_GREETED=0x$(awk '/CountGreeted/ {print $3; exit}' Game.map)" >> "$GITHUB_ENV"
+
       - name: make init
         run: |
           git config user.name ci && git config user.email ci@localhost
-          cp res/orig/hello.exe "$RUNNER_TEMP/Game.exe"
           make init EXE="$RUNNER_TEMP/Game.exe" NAME=GAME TITLE="Some game"
+          grep "\"compiler\": \"$COMPILED_BY\"" config/game.json
           git add -A
           ! git ls-files | grep -i 'hello\|\.exe$'
 
@@ -69,6 +98,6 @@ jobs:
       - name: a first function
         run: |
           printf '#include "common.h"\n\nstatic i32 g_greeted = 0;\n\ni32 CountGreeted(void) {\n    return g_greeted;\n}\n' > src/count.cpp
-          tools/decomp.py symbols --set 0x004010b0 CountGreeted
+          tools/decomp.py symbols --set "$COUNT_GREETED" CountGreeted
           make proof
           grep "1 functions matched" <<< "$(make progress)"

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Turn a fresh copy of the template into the decompilation of one game. Run once, by `make init`.
 
-    tools/init.py EXE NAME [--title TITLE]
+    tools/init.py EXE NAME [--title TITLE] [--compiler COMPILER]
 
-EXE is the original program, as Visual C++ 2005 made it. NAME is a short name for the project, such as LIJ1. This
+EXE is the original program, as Visual C++ 2005 or 2003 made it. NAME is a short name for the project, such as LIJ1. This
 
+    - reads from it which compiler made it, and downloads that one where it is missing. COMPILER, a name in
+      tools/decomp-tools/vc8/compilers.py, says it instead
     - copies the exe into res/orig/, which Git ignores
     - reads from it what the tools have to know (config/game.json; tools/settings.py says what that is)
     - finds its functions, and names those of the C runtime and the DirectX SDK, by comparing with the libraries
@@ -31,6 +33,7 @@ try:
     import pefile  # noqa: E402
 except ModuleNotFoundError:
     sys.exit("init: run `make setup` first, then `. .venv/bin/activate` in this shell")
+from vc8 import compilers  # noqa: E402
 
 GAME = ROOT / "config/game.json"
 SYMBOLS = ROOT / "config/symbols.csv"
@@ -47,6 +50,8 @@ SAMPLE = ("src/hello", "docs/sample.md", "res/orig/hello.exe", "matching.json", 
 # what the compiler calls by itself
 HELPERS = ("__ftol2_sse", "__ftol2", "@__security_check_cookie@4", "_memset", "_memcpy", "__allshl", "__allshr", "__aullshr",
            "__allmul", "__alldiv", "__aulldiv", "__allrem", "__aullrem", "__alldvrm", "__aulldvrm", "__chkstk")
+LINKER_71 = 0x5A   # what the Rich header calls the linker of Visual C++ 2003
+SP1_71 = 6030      # and the build number of its service pack 1
 SOURCE = re.compile(rb"[a-zA-Z]:\\[^\x00-\x1f\"*<>?|]{3,200}?\.(?:cpp|c|h|inl)\0", re.I)
 CLUSTER = 0x4000   # library functions this close belong to one block of libraries
 BLOCK = 100        # library functions that make a block: then all of it is the libraries'
@@ -67,9 +72,9 @@ def check(pe):
     header = pe.OPTIONAL_HEADER
     if pe.FILE_HEADER.Machine != 0x14C:
         fail("the exe is not a 32-bit x86 program")
-    if header.MajorLinkerVersion != 8:
+    if (header.MajorLinkerVersion, header.MinorLinkerVersion) not in ((8, 0), (7, 10)):
         fail(f"the exe was linked by version {header.MajorLinkerVersion}.{header.MinorLinkerVersion} of Microsoft's linker. "
-             "Visual C++ 2005 is version 8.0, and this template is only for that one")
+             "This template is for Visual C++ 2005, version 8.0, and Visual C++ 2003, version 7.10")
     if header.ImageBase != 0x400000:
         fail(f"the exe is linked for {header.ImageBase:#x}; the tools expect 0x400000")
     names = [section.Name.rstrip(b"\0").decode(errors="replace") for section in pe.sections]
@@ -77,6 +82,18 @@ def check(pe):
     if ".text" not in names or not entry or entry.Name.rstrip(b"\0") != b".text":
         fail(f"the program starts outside .text (sections: {' '.join(names)}): it is packed or wrapped by a copy protection. "
              "Its code can't be read; use a release without one")
+
+
+def compiler_of(pe):
+    """The name in tools/decomp-tools/vc8/compilers.py of what built the exe."""
+    if pe.OPTIONAL_HEADER.MajorLinkerVersion == 8:
+        return "vc8-sp1"
+    values = (pe.parse_rich_header() or {}).get("values", [])
+    builds = {number >> 16: number & 0xFFFF for number in values[::2]}
+    if LINKER_71 not in builds:
+        print("init: the exe doesn't say whether Visual C++ 2003 had its service pack 1; taking the one without. "
+              "COMPILER=vc71-sp1 is the other")
+    return "vc71-sp1" if builds.get(LINKER_71) == SP1_71 else "vc71"
 
 
 def section(pe, name):
@@ -122,16 +139,16 @@ def source_folder(pe):
     return "\\".join(example.split("\\")[:depth]) + "\\"
 
 
-def libraries_with(toolchain):
+def libraries_with(toolchain, compiler):
     """The names of the import libraries that the toolchain has."""
-    folders = (toolchain / "msvc8/lib", toolchain / "msvc8/PlatformSDK/Lib", toolchain / "dxsdk/Lib/x86")
+    folders = (toolchain / compiler.folder / "lib", toolchain / compiler.sdk / "Lib", toolchain / "dxsdk/Lib/x86")
     return {path.stem.lower() for folder in folders if folder.is_dir() for path in folder.iterdir() if path.suffix.lower() == ".lib"}
 
 
-def import_definitions(pe, toolchain):
+def import_definitions(pe, toolchain, compiler):
     """Write a .def file for each imported DLL that the toolchain has no library for; their paths. A DLL made with
     `extern "C" __stdcall` and no .def file of its own exports `_Name@4`: then the linker looks for both spellings."""
-    known, out = libraries_with(toolchain), []
+    known, out = libraries_with(toolchain, compiler), []
     pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]])
     for entry in getattr(pe, "DIRECTORY_ENTRY_IMPORT", ()):
         dll = entry.dll.decode()
@@ -257,6 +274,7 @@ def main():
     parser.add_argument("exe", type=Path)
     parser.add_argument("name")
     parser.add_argument("--title", default="")
+    parser.add_argument("--compiler", choices=compilers.COMPILERS)
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z]\w*", args.name):
         fail("NAME may only have letters, digits and _, and starts with a letter")
@@ -265,14 +283,20 @@ def main():
     if not re.fullmatch(r"[\w.-]+", args.exe.name):
         fail(f"copy the exe to a name without spaces first: {args.exe.name}")
     toolchain = ROOT / "build/tools"
-    if not (toolchain / "msvc8/lib/libcmt.lib").is_file():
-        fail("the compiler is missing: run make setup")
+    if not (toolchain / "bin/wibo").is_file():
+        fail("the tools are missing: run make setup")
     data = args.exe.read_bytes()
     try:
         pe = pefile.PE(data=data, fast_load=True)
     except pefile.PEFormatError as error:
         fail(f"{args.exe} is no Windows program: {error}")
     check(pe)
+    built_with = args.compiler or compiler_of(pe)
+    compiler = compilers.get(built_with)
+    print(f"init: {'using' if args.compiler else 'the exe was built with'} {compiler.title}")
+    if subprocess.run([sys.executable, "tools/decomp-tools/vc8/setup.py", str(toolchain), compiler.folder], cwd=ROOT).returncode:
+        fail("the compiler could not be downloaded")
+    subprocess.run([sys.executable, "tools/decomp-tools/vc8/casefold.py", str(toolchain), "src"], cwd=ROOT, check=True)
 
     for name in SAMPLE:
         if (ROOT / name).is_dir():
@@ -290,10 +314,10 @@ def main():
     thunks = thunk_table(start, code)
     first_data = min(pe.OPTIONAL_HEADER.ImageBase + s.VirtualAddress for s in pe.sections
                      if pe.OPTIONAL_HEADER.ImageBase + s.VirtualAddress >= end)
-    imports = import_definitions(pe, toolchain)
-    dynamic = any(entry.dll.lower() == b"msvcr80.dll" for entry in getattr(pe, "DIRECTORY_ENTRY_IMPORT", ()))
+    imports = import_definitions(pe, toolchain, compiler)
+    dynamic = any(entry.dll.lower() in (b"msvcr80.dll", b"msvcr71.dll") for entry in getattr(pe, "DIRECTORY_ENTRY_IMPORT", ()))
     title = args.title or args.name
-    game = {"name": args.name, "title": title, "exe": target.name, "repository": repository(),
+    game = {"name": args.name, "title": title, "exe": target.name, "repository": repository(), "compiler": built_with,
             "code": [[f"{thunks[1] or start:#010x}", f"{end:#010x}"]], "thunks": [f"{a:#010x}" for a in thunks],
             "data": f"{first_data:#010x}", "built_at": source_folder(pe), "crt": "/MD" if dynamic else "/MT",
             "subsystem": "console" if pe.OPTIONAL_HEADER.Subsystem == 3 else "windows",
@@ -333,6 +357,7 @@ def main():
     text = README.read_text()
     for key in ("name", "title", "exe"):
         text = text.replace(f"@{key.upper()}@", game[key])
+    text = text.replace("@COMPILER@", compiler.title)
     text = text.replace("@REPOSITORY@", game["repository"] or f"OWNER/{args.name.lower()}")
     text = text.replace("@FOLDER@", (game["repository"] or args.name.lower()).rpartition("/")[2])
     (ROOT / "README.md").write_text(text)

@@ -33,22 +33,32 @@ Only for some tools:
 
 ## The compiler
 
-Visual C++ 2005 SP1: `cl.exe` 14.00.50727.762.
+`compiler` in `config/game.json` names what built the original:
 
-`make vc8` downloads into `build/tools/`: the compiler with its own headers and libraries
-(`msvc8/`), the August 2007 DirectX SDK (`dxsdk/`), and
+| `compiler` | `cl.exe` | folder |
+|---|---|---|
+| `vc8-sp1` | Visual C++ 2005 SP1, 14.00.50727.762 | `msvc8` |
+| `vc71-sp1` | Visual C++ 2003 SP1, 13.10.6030 | `msvc71-sp1` |
+| `vc71` | Visual C++ 2003, 13.10.3077 | `msvc71` |
+
+`make init` reads it from the executable. One built with Visual C++ 2003 can leave out whether it had the service pack:
+`make init` then takes `vc71` and says so. The two make different code for some functions with a `/GS` cookie. If those don't
+match, set the other one, and run `make vc8` and `make refresh`.
+
+`make vc8` downloads into `build/tools/`: that compiler with its own headers and libraries
+(`msvc8/` or its folder above), the August 2007 DirectX SDK (`dxsdk/`), and
 [wibo](https://github.com/decompals/wibo) (`bin/`), which runs the compiler on Linux.
 The script is `vc8/setup.py` in `tools/decomp-tools`. It checks
 every file against `vc8/toolchain.json` there. Compilers are not redistributable, so the repository has
 hashes, never the files.
 
-To keep them elsewhere, run `make vc8 TOOLCHAIN=FOLDER`, set `VC8`, `WINSDK6` and `DXSDK` to `msvc8`,
-`msvc8/PlatformSDK` and `dxsdk` in it, and put its `bin` on `PATH`.
+To keep them elsewhere, run `make vc8 TOOLCHAIN=FOLDER`, set `VC8`, `WINSDK6` and `DXSDK` to the compiler's folder,
+its `PlatformSDK` and `dxsdk` in it, and put its `bin` on `PATH`.
 
 ### Flags
 
 `CFLAGS` in `tools/match.py` is the one place: `/O2 /Oy /GS /EHsc /MT /Gd /Gy /Z7`, or `/MD` where `make init` found that the
-game uses `msvcr80.dll`. C files have no `/EHsc`. Files with other flags go into `EXCEPTIONS` there. Do not use `/Zi`: it
+game uses `msvcr80.dll` or `msvcr71.dll`. C files have no `/EHsc`. Files with other flags go into `EXCEPTIONS` there. Do not use `/Zi`: it
 needs a helper process wibo cannot run.
 
 They fit most games of the time, but nothing in the executable names them, so check them with the first functions:
@@ -59,7 +69,8 @@ They fit most games of the time, but nothing in the executable names them, so ch
 | every function stores its variables back to the stack at once | `/Od` |
 | the shortest form of everything (`xor eax, eax; inc eax` for `return 1`), and functions at odd addresses | `/O1` |
 | no call to `__security_check_cookie` in functions with a local `char` array | `/GS-` |
-| functions that return a computed `float` don't first store it and load it again | `/fp:fast` |
+| functions that return a computed `float` don't first store it and load it again | `/fp:fast` (Visual C++ 2005) |
+| a computed `float` is stored and loaded again before each use | `/Op` (Visual C++ 2003, which has no `/fp`) |
 | an exception frame (`fs:[0]`) in functions that have a destructor to run, but call nothing that could throw | `/EHa` |
 
 ## Shared tools
@@ -84,8 +95,8 @@ as the game's until `code` in `config/game.json` leaves it out.
 
 ## Editor
 
-`make editor`, a part of `make setup`, writes `build/compile_commands.json`: clangd then parses `src/` the way VC8
-sees it. Run it again when files were added. clang is stricter than MSVC 2005: `.clang-tidy` lists the warnings that code here still gives.
+`make editor`, a part of `make setup`, writes `build/compile_commands.json`: clangd then parses `src/` the way the compiler
+sees it. Run it again when files were added. clang is stricter than that: `.clang-tidy` lists the warnings that code here still gives.
 
 ## Ghidra
 

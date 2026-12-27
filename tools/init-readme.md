@@ -3,7 +3,7 @@
 <!-- progress -->
 <!-- /progress -->
 
-A matching decompilation of *@TITLE@*: C and C++ source that compiles with the original compiler (Visual C++ 2005) into
+A matching decompilation of *@TITLE@*: C and C++ source that compiles with the original compiler (@COMPILER@) into
 the exact bytes of the original `@EXE@`.
 
 `src/` compiles function by function and is compared with the original. `make link` also makes a program of it, with a
