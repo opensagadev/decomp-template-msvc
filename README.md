@@ -1,13 +1,13 @@
 # decomp-template-msvc
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 93.393%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 93.393%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 221 / 222" width="251" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/decomp-template-msvc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/decomp-template-msvc/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 94.539%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 94.539%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 221 / 222" width="251" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/decomp-template-msvc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/decomp-template-msvc/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean</summary>
 
 - **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
-- **Exact match**: 41,547 of 44,486 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 93.19%, data alone: 94.12%.
+- **Exact match**: 42,018 of 44,445 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 93.19%, data alone: 99.61%.
 - **Functions**: 221 of 222 are exact, 1 are not written. 217 of them are from the libraries that the original is linked with, such as the C runtime; 217 of those are exact.
 - Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
 
