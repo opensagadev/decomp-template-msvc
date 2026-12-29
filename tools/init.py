@@ -181,8 +181,8 @@ def library_functions(pe, thunks, start, code):
     pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]])
     imports = {i.address: i.name.decode() for entry in getattr(pe, "DIRECTORY_ENTRY_IMPORT", ()) for i in entry.imports if i.name}
     taken = [thunks] if thunks[0] else []
-    library = search.scan(libmatch.members(libmatch.libraries()), code, start)
-    return {address: (f["size"], f["symbol"]) for address, f in libmatch.identify(library, taken, imports).items()}
+    library = search.scan(libmatch.members(), code, start)
+    return {address: (f["size"], f["symbol"]) for address, f in libmatch.identify(library, taken, imports)[0].items()}
 
 
 def game_ranges(start, end, thunks, library):
