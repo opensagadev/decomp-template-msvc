@@ -1,20 +1,15 @@
 # decomp-template-msvc
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 83.936%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 83.936%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 4 / 5" width="217" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/decomp-template-msvc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/decomp-template-msvc/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 93.393%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 93.393%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 221 / 222" width="251" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/decomp-template-msvc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/decomp-template-msvc/actions/workflows/build.yml)
 
 <details>
-<summary>What the numbers mean, and more detail</summary>
+<summary>What the numbers mean</summary>
 
-- **Fuzzy match**: the share of all game code, by size, that lines up with the original. A function that
-  is written but not exact counts for the part that matches, an unwritten one for nothing.
-- **Exact match**: 209 of 249 bytes of game code sit in functions that compile to the
-  original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 4 of 5 game functions. Statically linked libraries are
-  not counted.
-- 0 more are written but not exact, 0 are not written but have a name, and
-  1 have no name yet.
-- What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
+- **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
+- **Exact match**: 41,547 of 44,486 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 93.19%, data alone: 94.12%.
+- **Functions**: 221 of 222 are exact, 1 are not written. 217 of them are from the libraries that the original is linked with, such as the C runtime; 217 of those are exact.
+- Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
 
 </details>
 <!-- /progress -->

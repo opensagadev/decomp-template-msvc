@@ -373,10 +373,10 @@ Put your own copy of the original here. Git ignores everything in this folder ex
 """)
     print("init: writing the hashes and the lists that come from the exe")
     LINKMAP.parent.mkdir(parents=True, exist_ok=True)
+    tool("tools/decomp.py", "libmatch", "--write")
     tool("tools/decomp.py", "retail")
     tool("tools/decomp.py", "linkmap", out=LINKMAP)
     tool("tools/decomp.py", "results")
-    tool("tools/progress.py", "--readme")
     README.unlink()
     Path(__file__).unlink()
     print(f"""

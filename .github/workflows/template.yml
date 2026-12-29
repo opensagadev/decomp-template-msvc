@@ -93,7 +93,7 @@ jobs:
         run: |
           make check-source check link
           tools/decomp.py results --check
-          tools/progress.py --check
+          tools/decomp.py selfcheck
 
       - name: a first function
         run: |
