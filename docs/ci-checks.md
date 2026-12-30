@@ -15,6 +15,26 @@ request and every push to `main`:
 On a pull request, [matching-report.yml](../.github/workflows/matching-report.yml) also writes a comment with the
 functions whose match changed, from `matching.json`.
 
+### Allow the matching report once
+
+GitHub blocks `pull_request_target`, the event the report runs on, in public repositories until a policy allows it:
+without one, every run ends as "startup failure". Allow it for that workflow only, with the GitHub CLI signed in as an
+admin of the repository:
+
+```sh
+gh api -X POST repos/{owner}/{repo}/actions/policies --input - <<'EOF'
+{
+  "name": "Matching report",
+  "enforcement": "active",
+  "conditions": {"workflow_path": {"include": [".github/workflows/matching-report.yml"], "exclude": []}},
+  "rules": [{"type": "restrict_action_events", "parameters": {"allowed_events": ["pull_request_target"]}}]
+}
+EOF
+```
+
+Run in the clone, `gh` fills in `{owner}` and `{repo}` itself. The same setting is on GitHub under Settings > Actions >
+Policies. It is safe here because the workflow never runs code from the pull request.
+
 ## What `make check-source` prints
 
 - `oddscan: ...`: a banned form is in more places than `config/oddscan-budget.json` allows.
