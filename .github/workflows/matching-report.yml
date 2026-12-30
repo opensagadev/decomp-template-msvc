@@ -5,6 +5,7 @@ name: Matching report
 #
 # pull_request_target runs this file as it is on the base branch, with a token that may comment on pull requests
 # from forks. Never check out or run code from the pull request here.
+# GitHub blocks that event by default: docs/ci-checks.md has the command that allows this file.
 on:
   pull_request_target:
     branches: [main]
