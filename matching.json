@@ -457,7 +457,7 @@
     "library_functions": 217,
     "exact_library_functions": 217,
     "executable_bytes": 110584,
-    "executable_matched_bytes": 5640,
-    "executable_match_percent": 5.100195326629531
+    "executable_matched_bytes": 5680,
+    "executable_match_percent": 5.136366924690733
   }
 }
