@@ -389,6 +389,7 @@ Put your own copy of the original here. Git ignores everything in this folder ex
 """)
     print("init: writing the hashes and the lists that come from the exe")
     LINKMAP.parent.mkdir(parents=True, exist_ok=True)
+    tool("tools/decomp-tools/decomp.py", "retail")  # libmatch reads the lengths from it
     tool("tools/decomp-tools/decomp.py", "libmatch", "--write")
     tool("tools/decomp-tools/decomp.py", "retail")
     tool("tools/decomp-tools/decomp.py", "linkmap", out=LINKMAP)
