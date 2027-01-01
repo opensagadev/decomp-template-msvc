@@ -32,6 +32,7 @@ Press **Use this template** at the top of this page and create your repository. 
 ```sh
 git clone --recurse-submodules https://github.com/YOU/YOUR-REPOSITORY
 cd YOUR-REPOSITORY
+git submodule add --force -b latest https://github.com/opensagadev/decomp-tools tools/decomp-tools   # a copy comes without it
 make setup                       # once per clone: compiler, SDK, wibo, Python packages, git hooks
 . .venv/bin/activate             # in every new shell
 make match                       # the sample: should end with 0 differ
@@ -49,7 +50,7 @@ Then, for one function:
 make next                        # the functions most ready to match, and why
 make brief FUNC=0x...            # everything known about one
 make new FUNC=0x... NAME=...     # start it in its file
-tools/decomp.py symbols --set 0x... NAME   # once it is written: this is its address
+tools/decomp-tools/decomp.py symbols --set 0x... NAME   # once it is written: this is its address
 make match FUNC=0x...            # until it says matched
 make proof                       # format, match, check, README numbers: one verdict
 ```

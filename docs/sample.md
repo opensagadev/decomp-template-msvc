@@ -16,7 +16,7 @@ make new FUNC=0x004010f0            # shows its code, and leaves a TODO in src/h
 TODO is, then:
 
 ```sh
-tools/decomp.py symbols --set 0x004010f0 Checksum
+tools/decomp-tools/decomp.py symbols --set 0x004010f0 Checksum
 make match FUNC=0x004010f0          # until it says matched
 make proof                          # 5 functions matched, 100%
 make link                           # with nothing missing, the program works:
@@ -43,7 +43,7 @@ unsigned int Checksum(const char *text) {
 
 ## How it was built
 
-From the same source with the compiler that `make setup` gets, and the flags in `tools/match.py`, except `/Z7`. The objects
+From the same source with the compiler that `make setup` gets, and the flags in `tools/decomp-tools/decomp.py match`, except `/Z7`. The objects
 were linked in the order main, greeting, text:
 
 ```sh

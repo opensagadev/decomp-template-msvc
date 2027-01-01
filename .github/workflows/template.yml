@@ -72,12 +72,12 @@ jobs:
       - name: the checks in the new repository
         run: |
           make check-source check link
-          tools/decomp.py results --check
-          tools/decomp.py selfcheck
+          tools/decomp-tools/decomp.py results --check
+          tools/decomp-tools/decomp.py selfcheck
 
       - name: a first function
         run: |
           printf '#include "common.h"\n\nstatic i32 g_greeted = 0;\n\ni32 CountGreeted(void) {\n    return g_greeted;\n}\n' > src/count.cpp
-          tools/decomp.py symbols --set "$COUNT_GREETED" CountGreeted
+          tools/decomp-tools/decomp.py symbols --set "$COUNT_GREETED" CountGreeted
           make proof
           grep "1 functions matched" <<< "$(make progress)"
