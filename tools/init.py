@@ -42,7 +42,7 @@ LINKMAP = ROOT / "docs/mapping/linkmap.md"
 README = ROOT / "tools/init-readme.md"
 STARTS = ROOT / "config/starts.txt"
 STARTS_HEAD = """# Function starts nothing in the exe points at, and the few it gets wrong. One
-# per line; tools/decomp.py retail reads them. `-0x...` is not a start.
+# per line; tools/decomp-tools/decomp.py retail reads them. `-0x...` is not a start.
 """
 # the sample game, which the template is about until then
 SAMPLE = ("src/hello", "docs/sample.md", "res/orig/hello.exe", "matching.json", "config/sizes.tsv",
@@ -389,10 +389,10 @@ Put your own copy of the original here. Git ignores everything in this folder ex
 """)
     print("init: writing the hashes and the lists that come from the exe")
     LINKMAP.parent.mkdir(parents=True, exist_ok=True)
-    tool("tools/decomp.py", "libmatch", "--write")
-    tool("tools/decomp.py", "retail")
-    tool("tools/decomp.py", "linkmap", out=LINKMAP)
-    tool("tools/decomp.py", "results")
+    tool("tools/decomp-tools/decomp.py", "libmatch", "--write")
+    tool("tools/decomp-tools/decomp.py", "retail")
+    tool("tools/decomp-tools/decomp.py", "linkmap", out=LINKMAP)
+    tool("tools/decomp-tools/decomp.py", "results")
     README.unlink()
     Path(__file__).unlink()
     print(f"""
