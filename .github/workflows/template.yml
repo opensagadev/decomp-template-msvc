@@ -51,7 +51,7 @@ jobs:
           path: |
             build/tools
             build/downloads
-          key: matching-tools-${{ hashFiles('config/game.json', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
+          key: matching-tools-${{ hashFiles('tools/settings.py', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
 
       - name: fetch or verify the compiler
         run: make vc8
@@ -85,7 +85,7 @@ jobs:
         run: |
           git config user.name ci && git config user.email ci@localhost
           make init EXE="$RUNNER_TEMP/Game.exe" NAME=GAME TITLE="Some game"
-          grep "\"compiler\": \"$COMPILED_BY\"" config/game.json
+          grep "^COMPILER = \"$COMPILED_BY\"" tools/settings.py
           git add -A
           ! git ls-files | grep -i 'hello\|\.exe$'
 

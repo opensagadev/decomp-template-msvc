@@ -8,7 +8,7 @@ EXE is the original program, as Visual C++ 2005 or 2003 made it. NAME is a short
     - reads from it which compiler made it, and downloads that one where it is missing. COMPILER, a name in
       tools/decomp-tools/vc8/compilers.py, says it instead
     - copies the exe into res/orig/, which Git ignores
-    - reads from it what the tools have to know (config/game.json; tools/settings.py says what that is)
+    - reads from it what the tools have to know (tools/settings.py)
     - finds its functions, and names those of the C runtime and the DirectX SDK, by comparing with the libraries
     - writes the hashes that CI checks matches with, the list of source files the exe names, matching.json and the README
     - deletes the sample game, itself, and the rest of what only the template needs
@@ -35,7 +35,7 @@ except ModuleNotFoundError:
     sys.exit("init: run `make setup` first, then `. .venv/bin/activate` in this shell")
 from vc8 import compilers  # noqa: E402
 
-GAME = ROOT / "config/game.json"
+SETTINGS = ROOT / "tools/settings.py"
 SYMBOLS = ROOT / "config/symbols.csv"
 FUNCTIONS = ROOT / "config/functions.tsv"
 LINKMAP = ROOT / "docs/mapping/linkmap.md"
@@ -263,6 +263,27 @@ def tool(*args, out=None):
         print(done.stdout.strip())
 
 
+def shown(value):
+    """value as Python source, with addresses in hex."""
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, int):
+        return f"{value:#010x}"
+    if isinstance(value, dict):
+        return "{\n" + "".join(f"    {shown(key)}: {shown(item)},\n" for key, item in value.items()) + "}" if value else "{}"
+    items = ", ".join(map(shown, value))
+    return f"[{items}]" if isinstance(value, list) else f"({items})"
+
+
+def save(game):
+    """Put the values of game into tools/settings.py, which has each one's name and what it is."""
+    text = SETTINGS.read_text()
+    for name, value in game.items():
+        text, found = re.subn(rf"^{name} = .*?\n(?=\n|\Z)", lambda _: f"{name} = {shown(value)}\n", text, count=1, flags=re.M | re.S)
+        assert found, name
+    SETTINGS.write_text(text)
+
+
 def repository():
     """owner/name of the GitHub repository that this is a clone of, or ""."""
     found = re.search(r"github\.com[:/]([\w.-]+/[\w.-]+?)(?:\.git)?/?$", git("remote", "get-url", "origin"))
@@ -317,16 +338,11 @@ def main():
     imports = import_definitions(pe, toolchain, compiler)
     dynamic = any(entry.dll.lower() in (b"msvcr80.dll", b"msvcr71.dll") for entry in getattr(pe, "DIRECTORY_ENTRY_IMPORT", ()))
     title = args.title or args.name
-    game = {"name": args.name, "title": title, "exe": target.name, "repository": repository(), "compiler": built_with,
-            "code": [[f"{thunks[1] or start:#010x}", f"{end:#010x}"]], "thunks": [f"{a:#010x}" for a in thunks],
-            "data": f"{first_data:#010x}", "built_at": source_folder(pe), "crt": "/MD" if dynamic else "/MT",
-            "subsystem": "console" if pe.OPTIONAL_HEADER.Subsystem == 3 else "windows",
-            "helpers": {}, "imports": imports}
-
-    def save():
-        GAME.write_text(json.dumps(game, indent=2) + "\n")
-
-    save()  # the tools read it from here on
+    game = {"NAME": args.name, "TITLE": title, "EXE": target.name, "REPOSITORY": repository(), "COMPILER": built_with,
+            "LIBRARIES": ["dxsdk-aug2007"], "CODE": [(thunks[1] or start, end)], "THUNKS": thunks, "DATA": first_data, "BUILT_AT": source_folder(pe),
+            "CRT": "/MD" if dynamic else "/MT", "SUBSYSTEM": "console" if pe.OPTIONAL_HEADER.Subsystem == 3 else "windows",
+            "HELPERS": {}, "IMPORTS": imports}
+    save(game)  # the tools read it from here on
     FUNCTIONS.write_text("")
     STARTS.write_text(STARTS_HEAD)
     SYMBOLS.write_text("address,symbol,size,ctype,unit\n")
@@ -335,10 +351,10 @@ def main():
     ranges = game_ranges(start, end, thunks, library)
     found = functions(pe, library, ranges, thunks)
     ranges = [(first, last) for first, last in ranges if any(first <= a < last and a not in library for a in found)]
-    game["code"] = [[f"{first:#010x}", f"{last:#010x}"] for first, last in ranges]
+    game["CODE"] = ranges
     names = {name: address for address, (_, name) in library.items()}
-    game["helpers"] = {f"{names[name]:#010x}": name for name in HELPERS if name in names}
-    save()
+    game["HELPERS"] = {names[name]: name for name in HELPERS if name in names}
+    save(game)
     inside = {address: row for address, row in found.items() if any(first <= address < last for first, last in ranges)}
     FUNCTIONS.write_text(f"# addr\tsize\tname  (code of res/orig/{target.name}: make init found it; after make ghidra-import, "
                          "make refresh writes what ghidra found)\n"
@@ -355,11 +371,11 @@ def main():
     print(f"init: {len(inside) - sum(address in library for address in inside)} functions of the game, {len(library)} of libraries")
 
     text = README.read_text()
-    for key in ("name", "title", "exe"):
-        text = text.replace(f"@{key.upper()}@", game[key])
+    for key in ("NAME", "TITLE", "EXE"):
+        text = text.replace(f"@{key}@", game[key])
     text = text.replace("@COMPILER@", compiler.title)
-    text = text.replace("@REPOSITORY@", game["repository"] or f"OWNER/{args.name.lower()}")
-    text = text.replace("@FOLDER@", (game["repository"] or args.name.lower()).rpartition("/")[2])
+    text = text.replace("@REPOSITORY@", game["REPOSITORY"] or f"OWNER/{args.name.lower()}")
+    text = text.replace("@FOLDER@", (game["REPOSITORY"] or args.name.lower()).rpartition("/")[2])
     (ROOT / "README.md").write_text(text)
     (ROOT / "res/README.md").write_text(f"""# Game files
 
