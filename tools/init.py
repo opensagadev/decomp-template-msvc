@@ -45,7 +45,7 @@ STARTS_HEAD = """# Function starts nothing in the exe points at, and the few it 
 # per line; tools/decomp-tools/decomp.py retail reads them. `-0x...` is not a start.
 """
 # the sample game, which the template is about until then
-SAMPLE = ("src/hello", "docs/sample.md", "res/orig/hello.exe", "matching.json", "config/sizes.tsv",
+SAMPLE = ("src/hello", "docs/sample.md", "res/orig/hello.exe", "matching.json", "config/retail-hashes.csv",
           "docs/mapping/linkmap.md", ".github/workflows/template.yml")
 # what the compiler calls by itself
 HELPERS = ("__ftol2_sse", "__ftol2", "@__security_check_cookie@4", "_memset", "_memcpy", "__allshl", "__allshr", "__aullshr",
@@ -389,6 +389,7 @@ Put your own copy of the original here. Git ignores everything in this folder ex
 """)
     print("init: writing the hashes and the lists that come from the exe")
     LINKMAP.parent.mkdir(parents=True, exist_ok=True)
+    tool("tools/decomp-tools/decomp.py", "retail")  # libmatch reads the lengths from it
     tool("tools/decomp-tools/decomp.py", "libmatch", "--write")
     tool("tools/decomp-tools/decomp.py", "retail")
     tool("tools/decomp-tools/decomp.py", "linkmap", out=LINKMAP)
