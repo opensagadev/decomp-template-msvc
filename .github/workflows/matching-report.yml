@@ -21,6 +21,6 @@ permissions:
 
 jobs:
   report:
-    uses: opensagadev/decomp-tools/.github/workflows/matching-report.yml@c4fefa3dda0b675ff09728efbc216e0ad152cb68
+    uses: opensagadev/decomp-tools/.github/workflows/matching-report.yml@95932093ec1ef604fd022aca63389205b5957737
     with:
       tools: tools/decomp-tools # the submodule
