@@ -56,7 +56,7 @@ make proof                       # format, match, check, README numbers: one ver
 ```
 
 To try that before you have a game, match the sample's [last function](docs/sample.md). The details are in
-[setup](docs/setup.md) and [the workflow](docs/workflow.md), and all other pages in [docs/README.md](docs/README.md).
+[setup](https://github.com/opensagadev/decomp-tools/blob/main/docs/setup.md) and [the workflow](https://github.com/opensagadev/decomp-tools/blob/main/docs/workflow.md), and all other pages in [docs/README.md](docs/README.md).
 
 ## Contributing
 

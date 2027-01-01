@@ -400,7 +400,7 @@ init: done. {args.name} is set up. Look at `git status`, then commit it all:
 
     git add -A && git commit -m "Set up {args.name}"
 
-How to write the first function: docs/workflow.md#the-first-functions""")
+How to write the first function: tools/decomp-tools/docs/workflow.md#the-first-functions""")
 
 
 if __name__ == "__main__":
