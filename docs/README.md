@@ -16,7 +16,6 @@ The pages that hold for every game are in [decomp-tools](https://github.com/open
 
 This folder has what is true for this repository only:
 
-- [sample.md](sample.md): the sample game, and its last function as an exercise.
 - [mapping/linkmap.md](mapping/linkmap.md): source files the executable names, by address (generated).
 - [credits.md](credits.md): the projects and sources that this one leans on.
 - `functions/<addr>.md`: a note on one function that is stuck or was hard: what was tried, and what blocks it. `make brief`
